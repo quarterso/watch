@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Verify a release, draft or published, before anyone is told to download it. Standard library and `gh` only.
+"""Verify a Quarter Watch release, draft or published, before anyone is told to download it. Standard library and
+`gh` only. Run from the repository root.
 
-    python3 -I scripts/verify-release.py v0.3.1 [--repo quarterso/quarter]
+    python3 -I scripts/verify-release.py v0.3.2 [--repo quarterso/watch]
 
 It downloads every asset into a new temporary folder and fails (exit 1) unless:
-  - every archive and quarter.pyz is listed in SHA256SUMS with a matching SHA-256;
-  - every one of them has a build attestation from this repository's release workflow (gh attestation verify);
-  - the archive for this machine (macOS arm64 or x86_64, Linux x86_64) unpacks, its quarter-ingest reports the
-    tag's version, and `quarter.pyz proofs payouts` answers "landed" on two small made-up files beside it.
+  - quarter-watch.pyz and SHA256SUMS are both there, and every asset but SHA256SUMS is listed in it with a matching
+    SHA-256;
+  - every asset, SHA256SUMS included, has a build attestation from this repository's release workflow
+    (gh attestation verify --signer-workflow);
+  - `quarter-watch.pyz check examples/watch/pipeline.toml` exits 0 and names the example's monitor.
 Nothing it downloads is installed or kept; the folder is removed at the end.
 """
 
@@ -16,31 +18,17 @@ from __future__ import annotations
 
 import hashlib
 import json
-import platform
 import subprocess
 import sys
-import tarfile
 import tempfile
 from pathlib import Path
 
-PAYOUTS = (
-    "payout_id,effective_at_utc,currency,gross,fee,net,reporting_category,payout_expected_arrival_date,payout_status\n"
-    "po_1VerifyLanded,2026-11-02 00:00:00,usd,-100.00,0.00,-100.00,payout,2026-11-02,paid\n"
-)
-BANK = "Date,Description,Amount\n2026-11-02,PAYMENT PROCESSOR TRANSFER,100.00\n2026-11-20,Monthly fee,-1.00\n"
+PYZ = "quarter-watch.pyz"
+EXAMPLE = Path("examples/watch/pipeline.toml")
 
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, check=False, **kw)
-
-
-def target() -> str | None:
-    system, machine = platform.system(), platform.machine().lower()
-    if system == "Darwin":
-        return "aarch64-apple-darwin" if machine in ("arm64", "aarch64") else "x86_64-apple-darwin"
-    if system == "Linux" and machine in ("x86_64", "amd64"):
-        return "x86_64-unknown-linux-gnu"
-    return None
 
 
 def main(argv: list[str]) -> int:
@@ -48,7 +36,10 @@ def main(argv: list[str]) -> int:
         print(__doc__)
         return 2
     tag = argv[0]
-    repo = argv[argv.index("--repo") + 1] if "--repo" in argv else "quarterso/quarter"
+    repo = argv[argv.index("--repo") + 1] if "--repo" in argv else "quarterso/watch"
+    if not EXAMPLE.is_file():
+        print(f"run from the repository root: {EXAMPLE} not found")
+        return 2
     fails: list[str] = []
     meta = run(["gh", "release", "view", tag, "-R", repo, "--json", "isDraft,assets"])
     if meta.returncode:
@@ -57,6 +48,9 @@ def main(argv: list[str]) -> int:
     info = json.loads(meta.stdout)
     names = [a["name"] for a in info["assets"]]
     print(f"{tag}: {'draft' if info['isDraft'] else 'published'}, {len(names)} assets")
+    for need in (PYZ, "SHA256SUMS"):
+        if need not in names:
+            fails.append(f"{need}: not attached to the release")
     with tempfile.TemporaryDirectory(prefix="verify-release-") as tmp:
         d = Path(tmp)
         got = run(["gh", "release", "download", tag, "-R", repo, "-D", str(d)])
@@ -64,14 +58,15 @@ def main(argv: list[str]) -> int:
             print(got.stderr.strip())
             return 1
         sums = {}
-        for line in (d / "SHA256SUMS").read_text().splitlines():
-            digest, name = line.split(maxsplit=1)
-            sums[name.lstrip("*")] = digest
-        shipped = [n for n in names if n != "SHA256SUMS"]
-        for n in shipped:
-            have = hashlib.sha256((d / n).read_bytes()).hexdigest()
-            if sums.get(n) != have:
-                fails.append(f"{n}: SHA-256 {'missing from SHA256SUMS' if n not in sums else 'does not match'}")
+        if (d / "SHA256SUMS").is_file():
+            for line in (d / "SHA256SUMS").read_text().splitlines():
+                digest, name = line.split(maxsplit=1)
+                sums[name.lstrip("*")] = digest
+        for n in names:
+            if n != "SHA256SUMS":
+                have = hashlib.sha256((d / n).read_bytes()).hexdigest()
+                if sums.get(n) != have:
+                    fails.append(f"{n}: SHA-256 {'missing from SHA256SUMS' if n not in sums else 'does not match'}")
             att = run(
                 [
                     "gh",
@@ -86,40 +81,12 @@ def main(argv: list[str]) -> int:
             )
             if att.returncode:
                 fails.append(f"{n}: no build attestation from {repo}'s release workflow")
-        print(f"checksums and attestations: {len(shipped)} files checked")
-        t = target()
-        archive = next((d / n for n in shipped if t and n.endswith(f"{t}.tar.gz")), None)
-        if archive is None:
-            print(f"smoke: no archive for this machine ({platform.system()} {platform.machine()}); skipped")
-        else:
-            with tarfile.open(archive) as tar:
-                tar.extractall(d / "x", filter="data")
-            q = next((d / "x").iterdir())
-            version = run([str(q / "quarter-ingest"), "--version"]).stdout.strip()
-            if version != f"quarter-ingest {tag.lstrip('v')}":
-                fails.append(f"{archive.name}: quarter-ingest says {version!r}, not {tag.lstrip('v')}")
-            (d / "payouts.csv").write_text(PAYOUTS)
-            (d / "bank.csv").write_text(BANK)
-            hero = run(
-                [
-                    sys.executable,
-                    "-I",
-                    str(q / "quarter.pyz"),
-                    "proofs",
-                    "payouts",
-                    "payouts.csv",
-                    "bank.csv",
-                    "--out",
-                    str(d / "answers"),
-                ],
-                cwd=d,
-            )
-            if hero.returncode != 0 or "1 landed" not in hero.stdout:
-                fails.append(
-                    f"{archive.name}: quarter proofs payouts exit {hero.returncode}: "
-                    f"{(hero.stdout + hero.stderr).strip()[:300]}"
-                )
-            print(f"smoke: {archive.name}: {version}; quarter proofs payouts exit {hero.returncode}")
+        print(f"checksums and attestations: {len(names)} files checked")
+        if (d / PYZ).is_file():
+            smoke = run([sys.executable, "-I", str(d / PYZ), "check", str(EXAMPLE)])
+            if smoke.returncode != 0 or "monitor" not in smoke.stdout:
+                fails.append(f"{PYZ} check exit {smoke.returncode}: {(smoke.stdout + smoke.stderr).strip()[:300]}")
+            print(f"smoke: {PYZ} check {EXAMPLE}: exit {smoke.returncode}: {smoke.stdout.strip()[:120]}")
     for f in fails:
         print(f"FAIL {f}")
     print("release verified" if not fails else f"release NOT verified: {len(fails)} problem(s)")

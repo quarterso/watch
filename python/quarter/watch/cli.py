@@ -1,14 +1,16 @@
 # SPDX-License-Identifier: Apache-2.0
 """Quarter Watch on the command line: monitors on a pipeline's outputs, from your own machine.
+Standalone as `quarter-watch` (python -m quarter.watch, python/bin/quarter-watch or quarter-watch.pyz); in the
+full Quarter bundle the same commands are `quarter watch ...`.
 
-    quarter watch check PIPELINE.toml            check the file and its monitors; nothing runs
-    quarter watch run PIPELINE.toml              run on the schedule in the foreground, one line a run
-    quarter watch run PIPELINE.toml --at TIME    run once at a fixed UTC instant (scripted, reproducible)
-    quarter watch alerts FOLDER [--open]         list the alerts beside a pipeline's runs
-    quarter watch alerts verify FOLDER           re-check the alert chain
-    quarter watch mute FOLDER MONITOR --for 7d --why "..."
-    quarter watch unmute FOLDER MONITOR
-    quarter watch dashboard FOLDER [--out FILE]  one static HTML page of what ran and what fired
+    quarter-watch check PIPELINE.toml            check the file and its monitors; nothing runs
+    quarter-watch run PIPELINE.toml              run on the schedule in the foreground, one line a run
+    quarter-watch run PIPELINE.toml --at TIME    run once at a fixed UTC instant (scripted, reproducible)
+    quarter-watch alerts FOLDER [--open]         list the alerts beside a pipeline's runs
+    quarter-watch alerts verify FOLDER           re-check the alert chain
+    quarter-watch mute FOLDER MONITOR --for 7d --why "..."
+    quarter-watch unmute FOLDER MONITOR
+    quarter-watch dashboard FOLDER [--out FILE]  one static HTML page of what ran and what fired
 
 Exit 0 when the command did its job, 1 when the chain is broken, 2 when the file or folder is refused.
 A scheduled run never fails because a monitor fired; firing is the monitor working.
@@ -91,7 +93,7 @@ def _next_run(after: datetime, kind: str, value: object) -> datetime:
 
 
 def _check(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="quarter watch check")
+    parser = argparse.ArgumentParser(prog="quarter-watch check")
     parser.add_argument("pipeline")
     a = _parse(parser, args)
     if a is None:
@@ -109,7 +111,7 @@ def _check(args: list[str]) -> int:
 
 
 def _run(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="quarter watch run")
+    parser = argparse.ArgumentParser(prog="quarter-watch run")
     parser.add_argument("pipeline")
     parser.add_argument("--at", help="run once at this UTC instant (ISO 8601) instead of looping on the schedule")
     a = _parse(parser, args)
@@ -137,7 +139,7 @@ def _run(args: list[str]) -> int:
 
 def _alerts(args: list[str]) -> int:
     if args and args[0] == "verify":
-        parser = argparse.ArgumentParser(prog="quarter watch alerts verify")
+        parser = argparse.ArgumentParser(prog="quarter-watch alerts verify")
         parser.add_argument("folder")
         a = _parse(parser, args[1:])
         if a is None:
@@ -146,7 +148,7 @@ def _alerts(args: list[str]) -> int:
         print(detail)
         return 0 if ok else 1
 
-    parser = argparse.ArgumentParser(prog="quarter watch alerts")
+    parser = argparse.ArgumentParser(prog="quarter-watch alerts")
     parser.add_argument("folder")
     parser.add_argument("--open", action="store_true", help="only monitors that are still firing")
     a = _parse(parser, args)
@@ -162,7 +164,7 @@ def _alerts(args: list[str]) -> int:
 
 
 def _mute(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="quarter watch mute")
+    parser = argparse.ArgumentParser(prog="quarter-watch mute")
     parser.add_argument("folder", help="the pipeline file or its folder")
     parser.add_argument("monitor")
     parser.add_argument("--for", dest="span", required=True, help="how long, e.g. 7d or 12h (at most 30d)")
@@ -178,7 +180,7 @@ def _mute(args: list[str]) -> int:
 
 
 def _unmute(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="quarter watch unmute")
+    parser = argparse.ArgumentParser(prog="quarter-watch unmute")
     parser.add_argument("folder", help="the pipeline file or its folder")
     parser.add_argument("monitor")
     a = _parse(parser, args)
@@ -190,7 +192,7 @@ def _unmute(args: list[str]) -> int:
 
 
 def _dashboard(args: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="quarter watch dashboard")
+    parser = argparse.ArgumentParser(prog="quarter-watch dashboard")
     parser.add_argument("folder")
     parser.add_argument("--out", help="where to write the page (default: dashboard.html in the folder)")
     a = _parse(parser, args)
