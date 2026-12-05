@@ -4,6 +4,18 @@ All notable changes to Quarter Watch are listed here. The format follows [Keep a
 
 ## Unreleased
 
+## 0.3.4 (2026-12-05)
+
+- **The released `quarter-watch.pyz` runs the recurring monitors.** In the 0.3.3 draft, the zipapp crashed on a
+  `[statements]` watch file (NotADirectoryError): the vendored recurring check opened `fees.toml` beside its module, which
+  cannot be done inside a zip. Fixed upstream in Quarter Proofs 0.3.6 (read through `pkgutil.get_data`; a missing file is
+  an error, never zero fee rules). The 0.3.3 draft was never published.
+- **Vendored Quarter Proofs bumped to v0.3.6** (`nickel/recurring.py` changes: the zipapp fix, and the overlap dedupe
+  shared since 0.3.5). Flows and Ingest stay at v0.3.2; `scripts/vendor.py --check` passes.
+- **Both examples run through the built zipapp**, in CI on every pull request and in the release build before anything is
+  signed: `QUARTER_WATCH="python3 -I quarter-watch.pyz" sh examples/<name>/run.sh`. The examples take `QUARTER_WATCH` to
+  pick the command; by default they still run `python3 -m quarter.watch`.
+
 ## 0.3.3 (2026-12-04)
 
 - **Recurring monitors over a folder of statements.** A watch file with a `[statements]` table (instead of a pipeline's `[[source]]`/`[[step]]`) watches a folder of bank and card statements: every file is read once through the one Rust reader and handed to the vendored `quarter.nickel.recurring` analysis, and three monitor kinds raise alerts. `new_subscription` fires on a newly-seen recurring payee first seen in the last cycle; `price_rise` on a recurring payee whose amount only ever rose; `duplicate_charge` on the same payee and amount within three days. The classification is the proofs engine's, so a refund, a variable utility bill, and a payee whose only moving part is a store number are named apart and never alarm. Alerts go to `alerts.jsonl`/`runs.jsonl` and through the same channels as a pipeline watch, with the same masking: no amount is written to the log or sent on an email/Slack message unless an `[[alert]]` sets `send_amounts = true`, and a secret in the file is refused at its line. Example in `examples/watch-personal/`.

@@ -31,6 +31,7 @@ PAYEE NORMALISATION (deterministic, in order, on the upper-cased counterparty na
 
 from __future__ import annotations
 
+import pkgutil
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -141,12 +142,20 @@ def _toml_value(text: str):
     return m.group(1) if m else text
 
 
-def load_fees(path) -> list:
+def load_fees(path=None) -> list:
     """The fee rules in a fees.toml, as a list of {"name", "contains": [...]}. Standard library only (no tomllib on
-    the 3.9 floor)."""
+    the 3.9 floor). With no path, the fees.toml shipped beside this module, read through pkgutil so it also loads
+    from inside a zipapp such as quarter-watch.pyz."""
+    if path:
+        text = Path(path).read_text(encoding="utf-8")
+    else:
+        data = pkgutil.get_data(__package__, "fees.toml")
+        if data is None:
+            raise FileNotFoundError(f"the default fees.toml is missing from {__package__}; pass a fees file")
+        text = data.decode("utf-8")
     rules: list = []
     current = None
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         stripped = line.strip()
         if not stripped or stripped.startswith("#"):
             continue
@@ -303,14 +312,14 @@ def _duplicates(txns: list) -> list:
     return out
 
 
-def check(records: list, as_of: str | None = None, fees: str | None = None, inputs: dict | None = None) -> dict:
-    """Every recurring, price-rise, variable, new-recurring, duplicate and fee answer, plus the overlap count."""
-    rules = load_fees(fees or DEFAULT_FEES)
+def dedupe(records: list) -> tuple:
+    """Overlapping statements counted once: (transactions kept, lines merged). Shared by recurring and spend.
 
-    # Dedupe overlapping statements as a multiset across files. For each (day, amount, raw description) key, keep as
-    # many lines as the file that has the most of them, so two downloads that share a day collapse to one copy while
-    # two real same-day charges inside one statement (two coffees, or a genuine double charge) both stay and reach the
-    # duplicate check. The same file and line read twice (the same file passed twice) is merged first.
+    A multiset across files. For each (day, amount, raw description) key, keep as many lines as the file that has the
+    most of them, so two downloads that share a day collapse to one copy while two real same-day charges inside one
+    statement (two coffees, or a genuine double charge) both stay. The same file and line read twice (the same file
+    passed twice) is merged first.
+    """
     lines_read: set = set()
     per_file: dict = {}
     kept: dict = {}
@@ -329,6 +338,14 @@ def check(records: list, as_of: str | None = None, fees: str | None = None, inpu
             continue
         kept[t.key] = nth
         txns.append(t)
+    return txns, merged_lines
+
+
+def check(records: list, as_of: str | None = None, fees: str | None = None, inputs: dict | None = None) -> dict:
+    """Every recurring, price-rise, variable, new-recurring, duplicate and fee answer, plus the overlap count."""
+    rules = load_fees(fees)
+
+    txns, merged_lines = dedupe(records)
 
     txns.sort(key=lambda t: (t.day, t.where))
     period_start = min((t.day for t in txns), default=None)

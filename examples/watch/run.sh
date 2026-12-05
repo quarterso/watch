@@ -11,7 +11,8 @@ if [ -z "${QUARTER_INGEST_BIN:-}" ]; then
 fi
 root=$(cd "$(dirname "$0")/../.." && pwd)
 export PYTHONPATH="$root/python"
-watch="python3 -m quarter.watch"
+# QUARTER_WATCH runs the examples against a built quarter-watch.pyz instead (the release check does).
+watch="${QUARTER_WATCH:-python3 -m quarter.watch}"
 here=$(mktemp -d)
 cp -R "$root/examples/watch/." "$here/"
 cd "$here"
