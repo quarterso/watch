@@ -26,7 +26,7 @@ import tomllib
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from quarter.watch import dashboard, engine
+from quarter.watch import dashboard, engine, recurring
 
 _EVERY = re.compile(r"^\s*(\d+)\s*([dh])\s*$")
 _AT = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
@@ -99,6 +99,13 @@ def _check(args: list[str]) -> int:
     if a is None:
         return 2
     pipeline = Path(a.pipeline)
+    if recurring.is_statements_file(pipeline):
+        line = recurring.describe(pipeline)  # validates, or raises Refused
+        sched = _schedule(pipeline)
+        when = {"every": "every {}", "at": "at {} UTC"}
+        schedule_text = "no schedule" if sched is None else when[sched[0]].format(_fmt_schedule(sched))
+        print(f"{line}, {schedule_text}")
+        return 0
     cfg = engine._load(pipeline)  # validates monitors and alerts, or raises Refused
     sched = _schedule(pipeline)
     when = {"every": "every {}", "at": "at {} UTC"}
@@ -118,8 +125,9 @@ def _run(args: list[str]) -> int:
     if a is None:
         return 2
     pipeline = Path(a.pipeline)
+    run_once = recurring.run_once if recurring.is_statements_file(pipeline) else engine.run_once
     if a.at is not None:
-        print(_run_line(engine.run_once(pipeline, now=_instant(a.at))))
+        print(_run_line(run_once(pipeline, now=_instant(a.at))))
         return 0
 
     sched = _schedule(pipeline)
@@ -130,7 +138,7 @@ def _run(args: list[str]) -> int:
     try:
         while True:
             now = datetime.now(UTC)
-            print(_run_line(engine.run_once(pipeline, now=now)), flush=True)
+            print(_run_line(run_once(pipeline, now=now)), flush=True)
             time.sleep(max(0.0, (_next_run(now, *sched) - datetime.now(UTC)).total_seconds()))
     except KeyboardInterrupt:
         print("stopped", file=sys.stderr)
