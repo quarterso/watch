@@ -35,6 +35,23 @@ jobs:
       - run: python3 -I -W error::ResourceWarning -m unittest discover -s python/tests
       - run: python3 -I scripts/release-check.py
 
+  vendor:
+    # Every vendored file must still match its pinned tag (vendor.lock). Fetches from GitHub over the contents API
+    # with the workflow GITHUB_TOKEN; no other secret.
+    name: vendored copies match their pins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python3 scripts/vendor.py --check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   lint:
     # ruff pinned by version and hash so every run checks the same build.
     name: python lint

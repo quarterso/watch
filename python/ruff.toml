@@ -1,4 +1,13 @@
-# Ruff settings for the Python package: the Quarter platform's line length.
+# Ruff settings for the Quarter Watch Python package.
 line-length = 120
-# The moved platform files stay byte-identical to the platform until the platform imports them.
-extend-exclude = ["quarter/bizdays.py", "quarter/money.py"]
+# Quarter Watch supports Python 3.11 or newer: watch/engine.py and watch/cli.py use tomllib and datetime.UTC,
+# both added in 3.11. (The vendored Quarter Flows/Proofs/Ingest files share this floor.)
+target-version = "py311"
+# Vendored files are never edited in place (see python/quarter/VENDORED.md); ruff leaves them alone.
+extend-exclude = [
+    "quarter/files.py",
+    "quarter/money.py",
+    "quarter/bizdays.py",
+    "quarter/nickel",
+    "quarter/pipeline",
+]
