@@ -27,6 +27,26 @@ jobs:
         with:
           python-version: "3.11"
       - run: python3 -I -W error::ResourceWarning -m unittest discover -s python/tests
+      - name: download and verify the pinned quarter-ingest release, for the examples
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ver=$(python3 -c "import json;print(json.load(open('ingest.lock'))['version'])")
+          mkdir -p .ingest && cd .ingest
+          gh release download "$ver" -R quarterso/ingest -p '*x86_64-unknown-linux-gnu*' -p 'SHA256SUMS'
+          archive=$(ls *x86_64-unknown-linux-gnu*.tar.gz)
+          grep "$archive" SHA256SUMS | sha256sum -c -
+          python3 - "$archive" <<'PY'
+          import hashlib, json, sys
+          want = json.load(open("../ingest.lock"))["archives"][sys.argv[1]]
+          got = hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()
+          assert got == want, f"{sys.argv[1]}: {got} is not the ingest.lock pin {want}"
+          PY
+          gh attestation verify "$archive" --repo quarterso/ingest \
+            --signer-workflow quarterso/ingest/.github/workflows/release.yml
+          tar -xzf "$archive"
+          echo "QUARTER_INGEST_BIN=$PWD/$(find . -name quarter-ingest -type f | head -1 | sed 's#^\./##')" >> "$GITHUB_ENV"
       - name: build
         run: |
           set -eu
@@ -35,6 +55,9 @@ jobs:
           cp python/quarter/watch/__main__.py build/__main__.py
           python3 -m zipapp build -p "/usr/bin/env python3" -o quarter-watch.pyz
           python3 -I quarter-watch.pyz check examples/watch/pipeline.toml
+          # Both examples through the zipapp itself, before anything is signed or drafted.
+          QUARTER_WATCH="python3 -I $PWD/quarter-watch.pyz" sh examples/watch/run.sh
+          QUARTER_WATCH="python3 -I $PWD/quarter-watch.pyz" sh examples/watch-personal/run.sh
           sha256sum quarter-watch.pyz > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

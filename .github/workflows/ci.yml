@@ -105,6 +105,18 @@ jobs:
           python3 -I -W error::ResourceWarning -m unittest discover -s python/tests 2>&1 | tee unittest.log
           if grep -q "skipped" unittest.log; then echo "a test skipped with the binary set" >&2; exit 1; fi
           sh examples/watch/run.sh
+          sh examples/watch-personal/run.sh
+      - name: both examples against a built quarter-watch.pyz, as the release ships it
+        # The 0.3.3 draft passed from source and crashed as a zipapp (a data file read beside __file__), so the
+        # examples also run through the zipapp, built exactly as release.yml builds it.
+        run: |
+          set -eu
+          mkdir -p build
+          cp -R python/quarter build/quarter
+          cp python/quarter/watch/__main__.py build/__main__.py
+          python3 -m zipapp build -p "/usr/bin/env python3" -o quarter-watch.pyz
+          QUARTER_WATCH="python3 -I $PWD/quarter-watch.pyz" sh examples/watch/run.sh
+          QUARTER_WATCH="python3 -I $PWD/quarter-watch.pyz" sh examples/watch-personal/run.sh
 
   lint:
     # ruff pinned by version and hash so every run checks the same build.
