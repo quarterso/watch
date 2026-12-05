@@ -47,10 +47,10 @@ Alerts go to `file` always (`alerts.jsonl`, hash-chained). Email and Slack chann
 
 A monitor on a run is in one of these states (see `fixtures/watch/` for a pinned case of each):
 
-- **clean** — the condition did not hold this run. If the monitor was firing, it sends one recovery notice and clears.
-- **firing** / **still firing** — the condition holds; an alert is appended and, if a channel is set, delivered.
-- **not evaluated** — the pipeline did not produce the output the monitor needs this run; nothing fires on missing data.
-- **muted** — silenced by `quarter watch mute` with a reason, for at most 30 days. Evaluation never stops; the alert is recorded and held, not delivered.
+- **clean** - the condition did not hold this run. If the monitor was firing, it sends one recovery notice and clears.
+- **firing** / **still firing** - the condition holds; an alert is appended and, if a channel is set, delivered.
+- **not evaluated** - the pipeline did not produce the output the monitor needs this run; nothing fires on missing data.
+- **muted** - silenced by `quarter watch mute` with a reason, for at most 30 days. Evaluation never stops; the alert is recorded and held, not delivered.
 
 Exit codes: **0** the command did its job (a monitor firing is the monitor working, not a failure), **1** the alert chain is broken, **2** the pipeline file or the folder was refused.
 
