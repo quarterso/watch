@@ -11,6 +11,8 @@ All notable changes to Quarter Watch are listed here. The format follows [Keep a
 - **Split out of [`quarterso/quarter`](https://github.com/quarterso/quarter)** into its own repository, with git history preserved. This is a pure extraction: no behaviour changed.
 - **Standalone entrypoint.** Quarter Watch runs on its own with `python -m quarter.watch` (or `python/bin/quarter-watch`), the same arguments and output as `quarter watch`. Nothing imports the shared `quarter` CLI any more.
 - **Vendored tools pinned to real releases.** The imported pieces of Quarter Flows (`pipeline/`), Quarter Proofs (`money.py`, `bizdays.py`, `nickel/`) and Quarter Ingest (`files.py`) are vendored at their original import paths and pinned by tag and SHA-256 in `vendor.lock` (all at v0.3.2), verified in CI with `python3 scripts/vendor.py --check`. See `python/quarter/VENDORED.md`.
+- **Contract test against the published Quarter Ingest.** CI downloads the ingest release pinned in `ingest.lock` (v0.3.2), checks it against SHA256SUMS, the lock's own SHA-256 and its build attestation, checks the record contract and schema hash, then runs every test and the example with it.
+- **The release command builds from the standalone entrypoint.** `quarter-watch.pyz` starts at `quarter.watch` (`python3 quarter-watch.pyz check PIPELINE.toml`).
 
 ## Before the split
 

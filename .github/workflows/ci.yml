@@ -52,6 +52,60 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
+  contract:
+    # R2 spec section 4: read through the pinned, attested Quarter Ingest release. Download v0.3.2, check its SHA-256
+    # against SHA256SUMS and its build attestation, set QUARTER_INGEST_BIN, and run the reader-backed tests and the example
+    # against it. A test fails if the binary's contract or schema hash is not the one pinned in ingest.lock.
+    name: contract test (ingest v0.3.2)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: download and verify the pinned quarter-ingest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          ver=$(python3 -c "import json;print(json.load(open('ingest.lock'))['version'])")
+          mkdir -p .ingest && cd .ingest
+          gh release download "$ver" -R quarterso/ingest -p '*x86_64-unknown-linux-gnu*' -p 'SHA256SUMS'
+          archive=$(ls *x86_64-unknown-linux-gnu*.tar.gz)
+          grep "$archive" SHA256SUMS | sha256sum -c -
+          python3 - "$archive" <<'PY'
+          import hashlib, json, sys
+          want = json.load(open("../ingest.lock"))["archives"][sys.argv[1]]
+          got = hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()
+          assert got == want, f"{sys.argv[1]}: {got} is not the ingest.lock pin {want}"
+          print(f"{sys.argv[1]} matches the ingest.lock pin")
+          PY
+          gh attestation verify "$archive" --repo quarterso/ingest \
+            --signer-workflow quarterso/ingest/.github/workflows/release.yml
+          tar -xzf "$archive"
+          echo "QUARTER_INGEST_BIN=$PWD/$(find . -name quarter-ingest -type f | head -1 | sed 's#^\./##')" >> "$GITHUB_ENV"
+      - name: the pinned binary speaks the pinned contract and schema
+        run: |
+          set -eu
+          head=$("$QUARTER_INGEST_BIN" read --format jsonl --schema-version examples/watch/exports/payouts.csv --as stripe | head -1)
+          python3 - "$head" <<'PY'
+          import json, sys
+          lock = json.load(open("ingest.lock"))
+          got = json.loads(sys.argv[1])
+          assert got["contract"] == lock["contract"], (got["contract"], lock["contract"])
+          assert got["schema_sha256"] == lock["schema_sha256"], (got["schema_sha256"], lock["schema_sha256"])
+          print("contract and schema match ingest.lock:", got["contract"], got["schema_sha256"])
+          PY
+      - name: every test, the reader-backed scenarios included, and the example against the pinned binary
+        run: |
+          set -eu
+          python3 -I -W error::ResourceWarning -m unittest discover -s python/tests 2>&1 | tee unittest.log
+          if grep -q "skipped" unittest.log; then echo "a test skipped with the binary set" >&2; exit 1; fi
+          sh examples/watch/run.sh
+
   lint:
     # ruff pinned by version and hash so every run checks the same build.
     name: python lint
