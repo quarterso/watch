@@ -5,9 +5,9 @@ These were written test-first, from the W1 contract and the simulated people, be
 ``quarter.watch.recurring`` existed: the monitors must fire on the right payees AND must not
 false-alarm on the three decoys the proofs engine classifies apart:
 
-  * a refund (CLOUDBOX STORAGE credited back) -- an opposite-sign line for a recurring payee;
-  * a variable utility (CITY POWER AND LIGHT) -- recurs, but its amount swings;
-  * a store-number coffee (BEAN THERE COFFEE #NNNN) -- one payee once normalised, irregular gaps.
+  * a refund (CLOUDBOX STORAGE credited back): an opposite-sign line for a recurring payee;
+  * a variable utility (CITY POWER AND LIGHT): recurs, but its amount swings;
+  * a store-number coffee (BEAN THERE COFFEE #NNNN): one payee once normalised, irregular gaps.
 
 The reader-backed cases need the real quarter-ingest binary (QUARTER_INGEST_BIN), as the pipeline
 scenarios do; they skip cleanly without it. The simulated people live under QUARTER_SIM_PERSONAL

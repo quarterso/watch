@@ -40,7 +40,7 @@
     {
       "dest": "python/quarter/money.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/money.py",
       "sha256": "9a4158fef0be41cb8b7415f05f3d0f97121274985224d67c06812b412f0e67be",
       "pending": false,
@@ -49,7 +49,7 @@
     {
       "dest": "python/quarter/bizdays.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/bizdays.py",
       "sha256": "82a027ce3a9f6e72c388b02db2ca23d46a9329bb95bdd34a02cecc32f45eef44",
       "pending": false,
@@ -58,7 +58,7 @@
     {
       "dest": "python/quarter/nickel/__init__.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/__init__.py",
       "sha256": "cb8e628969d2748daf585609cf66521c4e741d2376210f76fd19775c54669b95",
       "pending": false,
@@ -67,7 +67,7 @@
     {
       "dest": "python/quarter/nickel/gross_to_net.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/gross_to_net.py",
       "sha256": "b155a18359cafedbb9c56703d976606ddef34ca42233e6e3c60bd85f95e7e631",
       "pending": false,
@@ -76,7 +76,7 @@
     {
       "dest": "python/quarter/nickel/payouts.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/payouts.py",
       "sha256": "d4245f7e9dbfec0bac4b17b9a1ebffe23abaf1209ecc4245cbbeeeb07fca9ef5",
       "pending": false,
@@ -85,7 +85,7 @@
     {
       "dest": "python/quarter/nickel/table.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/table.py",
       "sha256": "d881e49f64d39721ed7609f558c18b7d34357c234e3b1e06f02f17ca90577fdf",
       "pending": false,
@@ -94,16 +94,16 @@
     {
       "dest": "python/quarter/nickel/recurring.py",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/recurring.py",
-      "sha256": "e0a7ce85e5bc096dcc4560c081e84d26d3b68c512262482393ba140a9c3b5c10",
+      "sha256": "a8470533c8ec8c4ed675af911ca5a132fd7258a80802afc32436576f49c0cba4",
       "pending": false,
       "note": "Quarter Proofs: recurring/subscription analysis over bank and card statements."
     },
     {
       "dest": "python/quarter/nickel/fees.toml",
       "repo": "quarterso/proofs",
-      "ref": "v0.3.3",
+      "ref": "v0.3.4",
       "src": "python/quarter/nickel/fees.toml",
       "sha256": "b4c6b8291e6e1cb74823627d5ede9dbd3390a40331a6dfa4160471cdebdc10c7",
       "pending": false,

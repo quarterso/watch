@@ -6,10 +6,10 @@ Where ``quarter.watch.engine`` watches a flows pipeline's outputs, this watches 
 the folder through the one Rust reader (``quarter.files``), runs ``recurring.check`` once, and
 decides three monitor kinds:
 
-  * ``new_subscription``  -- a newly-seen recurring payee, first seen in the last cycle of the period
+  * ``new_subscription``: a newly-seen recurring payee, first seen in the last cycle of the period
                              (the proofs ``new_recurring`` answer, never a refund or a variable payee).
-  * ``price_rise``        -- a recurring payee whose amount only ever rose (the proofs ``price_rise``).
-  * ``duplicate_charge``  -- the same payee and amount, same direction, within three days (``duplicate``).
+  * ``price_rise``: a recurring payee whose amount only ever rose (the proofs ``price_rise``).
+  * ``duplicate_charge``: the same payee and amount, same direction, within three days (``duplicate``).
 
 The classification is the vendored proofs engine's, so the cases that must never alarm are never
 raised here: a refund (opposite sign for a recurring payee) is a ``refund``, a utility whose amount
