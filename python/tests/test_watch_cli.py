@@ -19,7 +19,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from quarter import cli
+from quarter.watch import cli as watch_cli
 from quarter.watch import engine
 
 FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "watch"
@@ -28,7 +28,7 @@ FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "watch"
 def run_cli(*args):
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-        code = cli.main(["watch", *[str(a) for a in args]])
+        code = watch_cli.main([str(a) for a in args])
     return code, out.getvalue(), err.getvalue()
 
 

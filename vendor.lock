@@ -1,0 +1,104 @@
+{
+  "_comment": "Vendored copies of the Quarter tools that Quarter Watch imports: its pipeline (Quarter Flows), the match/table and money helpers (Quarter Proofs), and the file-reading client (Quarter Ingest). Each file sits at its original import path (never edited in place) and is pinned here by source repo, tag and SHA-256. Refresh and re-pin with: python3 scripts/vendor.py . Verify in CI with: python3 scripts/vendor.py --check (R2 spec section 4). Every pin is a published tag; there are no pending entries or fallbacks.",
+  "entries": [
+    {
+      "dest": "python/quarter/pipeline/__init__.py",
+      "repo": "quarterso/flows",
+      "ref": "v0.3.2",
+      "src": "python/quarter/pipeline/__init__.py",
+      "sha256": "c9eb5b136f91ef0c8fe380e97f75473cda3d128d33b6b23c1949b61c8158b84c",
+      "pending": false,
+      "note": "Quarter Flows pipeline package."
+    },
+    {
+      "dest": "python/quarter/pipeline/execute.py",
+      "repo": "quarterso/flows",
+      "ref": "v0.3.2",
+      "src": "python/quarter/pipeline/execute.py",
+      "sha256": "1f17faf870d8ad5a7424eb3ae392422e1c59b47651213954483f63e647eb6b4c",
+      "pending": false,
+      "note": "Quarter Flows: runs the pipeline steps the watch engine evaluates."
+    },
+    {
+      "dest": "python/quarter/pipeline/runner.py",
+      "repo": "quarterso/flows",
+      "ref": "v0.3.2",
+      "src": "python/quarter/pipeline/runner.py",
+      "sha256": "e93e5285e210eba1a8385c5bc9aa814c37fa6549cf9c55eb6fb33ecd2984abda",
+      "pending": false,
+      "note": "Quarter Flows: step runner."
+    },
+    {
+      "dest": "python/quarter/pipeline/spec.py",
+      "repo": "quarterso/flows",
+      "ref": "v0.3.2",
+      "src": "python/quarter/pipeline/spec.py",
+      "sha256": "d79dbb45ed3ef5d80c705cda8f6606ad33aa2057f101016f9997207272c42cb4",
+      "pending": false,
+      "note": "Quarter Flows: pipeline file spec."
+    },
+    {
+      "dest": "python/quarter/money.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/money.py",
+      "sha256": "9a4158fef0be41cb8b7415f05f3d0f97121274985224d67c06812b412f0e67be",
+      "pending": false,
+      "note": "Quarter Proofs: minor-unit money."
+    },
+    {
+      "dest": "python/quarter/bizdays.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/bizdays.py",
+      "sha256": "82a027ce3a9f6e72c388b02db2ca23d46a9329bb95bdd34a02cecc32f45eef44",
+      "pending": false,
+      "note": "Quarter Proofs: business-day arithmetic (nickel.payouts uses it)."
+    },
+    {
+      "dest": "python/quarter/nickel/__init__.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/nickel/__init__.py",
+      "sha256": "cb8e628969d2748daf585609cf66521c4e741d2376210f76fd19775c54669b95",
+      "pending": false,
+      "note": "Quarter Proofs: nickel package."
+    },
+    {
+      "dest": "python/quarter/nickel/gross_to_net.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/nickel/gross_to_net.py",
+      "sha256": "b155a18359cafedbb9c56703d976606ddef34ca42233e6e3c60bd85f95e7e631",
+      "pending": false,
+      "note": "Quarter Proofs: gross-to-net, used by the pipeline."
+    },
+    {
+      "dest": "python/quarter/nickel/payouts.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/nickel/payouts.py",
+      "sha256": "d4245f7e9dbfec0bac4b17b9a1ebffe23abaf1209ecc4245cbbeeeb07fca9ef5",
+      "pending": false,
+      "note": "Quarter Proofs: the payouts/bank match."
+    },
+    {
+      "dest": "python/quarter/nickel/table.py",
+      "repo": "quarterso/proofs",
+      "ref": "v0.3.2",
+      "src": "python/quarter/nickel/table.py",
+      "sha256": "d881e49f64d39721ed7609f558c18b7d34357c234e3b1e06f02f17ca90577fdf",
+      "pending": false,
+      "note": "Quarter Proofs: the CSV answer table the pipeline writes."
+    },
+    {
+      "dest": "python/quarter/files.py",
+      "repo": "quarterso/ingest",
+      "ref": "v0.3.2",
+      "src": "python/quarter/files.py",
+      "sha256": "53ecc287d3d6e39b2ae05d91c70bfa37f395f1ae813332d36b4644ec853b84f0",
+      "pending": false,
+      "note": "Quarter Ingest: the client that reads every input file through quarter-ingest."
+    }
+  ]
+}
