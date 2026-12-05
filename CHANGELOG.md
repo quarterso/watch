@@ -14,6 +14,12 @@ All notable changes to Quarter Watch are listed here. The format follows [Keep a
 - **Contract test against the published Quarter Ingest.** CI downloads the ingest release pinned in `ingest.lock` (v0.3.2), checks it against SHA256SUMS, the lock's own SHA-256 and its build attestation, checks the record contract and schema hash, then runs every test and the example with it.
 - **The release command builds from the standalone entrypoint.** `quarter-watch.pyz` starts at `quarter.watch` (`python3 quarter-watch.pyz check PIPELINE.toml`).
 
+### Release follow-ups
+
+- **SHA256SUMS is attested too.** The release workflow attests both `quarter-watch.pyz` and `SHA256SUMS`, as the other Quarter tools do.
+- **`scripts/verify-release.py` checks a Watch release.** It was the monorepo's script. It now checks the pyz against SHA256SUMS, the attestation of every asset, and `quarter-watch.pyz check` on the example.
+- **The help names the standalone command.** Usage reads `quarter-watch ...`; the bundle still calls it `quarter watch ...`.
+
 ## Before the split
 
 Quarter Watch was developed inside the `quarter` monorepo. For changes before this repository existed, see the [quarter CHANGELOG](https://github.com/quarterso/quarter/blob/main/CHANGELOG.md).
