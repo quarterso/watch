@@ -1,0 +1,4 @@
+# Review routing. Every change needs an owner review; workflow and release changes are reviewed with care.
+*               @quarterso/maintainers
+/.github/       @quarterso/maintainers
+/scripts/       @quarterso/maintainers

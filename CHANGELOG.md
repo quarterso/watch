@@ -1,0 +1,15 @@
+# Changelog
+
+All notable changes to Quarter Watch are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows semantic versioning. While the version is below 1.0.0, a minor version may change the command surface.
+
+## Unreleased
+
+- **Quarter Watch v1**: monitors on a pipeline's outputs, run from your own machine. Watch a pipeline with `[[monitor]]` and `[[alert]]` tables in its file, then `quarter watch run PIPELINE` on its `[schedule]` in the foreground: each run evaluates the monitors and appends alerts to `alerts.jsonl` (hash-chained, like the run receipts). `quarter watch alerts FOLDER [--open]` lists them, `quarter watch alerts verify FOLDER` re-checks the chain, `quarter watch mute`/`unmute` silence a monitor with a reason (at most 30 days, evaluation never stops), and `quarter watch dashboard FOLDER` writes one static HTML page of what ran and what fired. It reads only and moves no money; email and Slack alerts carry no amount or counterparty unless an `[[alert]]` sets `send_amounts = true`, and a secret in the file is refused at its line. Example in `examples/watch/`. Email goes over TLS (smtps://, or smtp:// upgraded with STARTTLS) with the login from QUARTER_SMTP_URL, and a Slack webhook must be https; only a server on this machine may be plain.
+
+### Repository
+
+- **Split out of [`quarterso/quarter`](https://github.com/quarterso/quarter)** into its own repository, with git history preserved. This is a pure extraction: no behaviour changed.
+
+## Before the split
+
+Quarter Watch was developed inside the `quarter` monorepo. For changes before this repository existed, see the [quarter CHANGELOG](https://github.com/quarterso/quarter/blob/main/CHANGELOG.md).

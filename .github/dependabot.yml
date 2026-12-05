@@ -1,0 +1,9 @@
+# Dependabot keeps the pinned GitHub Actions current. Pins stay pins: it bumps the SHA and its version comment,
+# nothing looser. No auto-merge, ever; a PR that touches .github/ gets the same review as any workflow change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
