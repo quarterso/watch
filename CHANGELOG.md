@@ -4,6 +4,11 @@ All notable changes to Quarter Watch are listed here. The format follows [Keep a
 
 ## Unreleased
 
+- **The personal example's four privacy checks can now fail.** They were written `! grep ...`, and a command negated
+  with `!` is exempt from `set -e`, so none could stop the script: the three decoy payees and the check that no amount
+  reaches `alerts.jsonl`. Each is now an `if` that exits. The alerts were right; the checks were not checking. The
+  release check now refuses any `set -e` script with a negated command on its own line.
+
 ## 0.3.4 (2026-12-05)
 
 - **The released `quarter-watch.pyz` runs the recurring monitors.** In the 0.3.3 draft, the zipapp crashed on a
