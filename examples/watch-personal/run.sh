@@ -35,12 +35,19 @@ $watch alerts . | grep -q "duplicate-charges LAKESIDE PHARMACY"
 
 # And never on the three decoys: the CLOUDBOX refund, the CITY POWER AND LIGHT variable bill,
 # and the BEAN THERE COFFEE store-number churn.
-! grep -q "CLOUDBOX" alerts.jsonl
-! grep -q "CITY POWER" alerts.jsonl
-! grep -q "BEAN THERE" alerts.jsonl
+# A command negated with ! is exempt from set -e, so each check is an if that exits.
+for decoy in "CLOUDBOX" "CITY POWER" "BEAN THERE"; do
+  if grep -q "$decoy" alerts.jsonl; then
+    echo "an alert fired on the decoy $decoy" >&2
+    exit 1
+  fi
+done
 
 # No amount leaks into the alert log (amounts ride an email/Slack message only when send_amounts = true).
-! grep -Eq "23\.50|\\\$" alerts.jsonl
+if grep -Eq "23\.50|\\\$" alerts.jsonl; then
+  echo "an amount reached the alert log" >&2
+  exit 1
+fi
 
 # The hash chain verifies and the dashboard builds.
 $watch alerts verify . | grep -q "chain intact"
