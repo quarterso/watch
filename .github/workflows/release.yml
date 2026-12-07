@@ -89,4 +89,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" quarter-watch.pyz SHA256SUMS --draft --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes
+        run: |
+          # The body is the version's own CHANGELOG section at the tag; a release with no section fails here.
+          ver="${TAG#v}"
+          gh api "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$TAG" \
+            -H 'Accept: application/vnd.github.raw' > CHANGELOG.at-tag.md
+          awk -v v="$ver" 'BEGIN {gsub(/\./, "\\.", v)} $0 ~ "^## \\[?v?" v "\\]?( |$)" {f=1; next} /^## /{if (f) exit} f' \
+            CHANGELOG.at-tag.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md at $TAG has no section for $ver; add it before tagging" >&2
+            exit 1
+          fi
+          printf '\nChecksums in SHA256SUMS; provenance with: `gh attestation verify FILE --repo %s`\n' \
+            "$GITHUB_REPOSITORY" >> notes.md
+          gh release create "$TAG" quarter-watch.pyz SHA256SUMS --draft --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --notes-file notes.md
